@@ -41,18 +41,13 @@ jobs:
           neovim: true
           version: ${{ matrix.neovim }}
 
-      - name: Install LunarVim
+      - name: Install SonarVim
         timeout-minutes: 4
         env:
-          LV_BRANCH: ${{ github.head_ref || github.ref_name }}
-          LV_REMOTE: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
           LUNARVIM_LOG_LEVEL: "debug"
         run: |
           export PATH="$HOME/.local/bin:$PATH"
-
-          installer_url="https://raw.githubusercontent.com/${LV_REMOTE}/${LV_BRANCH}/utils/installer/install.sh"
-          curl -LSsO "$installer_url"
-          bash ./install.sh --no-install-dependencies
+          bash ./utils/installer/install.sh --local --no-install-dependencies
 
       - name: Run unit-tests
         # NOTE: make sure to adjust the timeout if you start adding a lot of tests
@@ -79,7 +74,7 @@ jobs:
           neovim: true
           version: v0.11.0
 
-      - name: Install LunarVim
+      - name: Install SonarVim
         timeout-minutes: 4
         run: |
           echo "$HOME/.local/bin" >> $GITHUB_PATH

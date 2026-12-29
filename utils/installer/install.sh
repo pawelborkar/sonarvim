@@ -3,9 +3,8 @@ set -eo pipefail
 
 OS="$(uname -s)"
 
-#Set branch to master unless specified by the user
-declare -x LV_BRANCH="${LV_BRANCH:-"master"}"
-declare -xr LV_REMOTE="${LV_REMOTE:-lunarvim/lunarvim.git}"
+# Set branch to main unless specified by the user.
+declare -x LV_BRANCH="${LV_BRANCH:-"main"}"
 declare -xr INSTALL_PREFIX="${INSTALL_PREFIX:-"$HOME/.local"}"
 
 declare -xr XDG_DATA_HOME="${XDG_DATA_HOME:-"$HOME/.local/share"}"
@@ -56,9 +55,9 @@ function usage() {
   echo ""
   echo "Options:"
   echo "    -h, --help                               Print this help message"
-  echo "    -l, --local                              Install local copy of LunarVim"
+  echo "    -l, --local                              Install local copy of SonarVim"
   echo "    -y, --yes                                Disable confirmation prompts (answer yes to all questions)"
-  echo "    --overwrite                              Overwrite previous LunarVim configuration (a backup is always performed first)"
+  echo "    --overwrite                              Overwrite previous SonarVim configuration (a backup is always performed first)"
   echo "    --[no-]install-dependencies              Whether to automatically install external dependencies (will prompt by default)"
 }
 
@@ -131,10 +130,10 @@ function main() {
 
   if [ "$ARGS_INSTALL_DEPENDENCIES" -eq 1 ]; then
     if [ "$INTERACTIVE_MODE" -eq 1 ]; then
-      if confirm "Would you like to install LunarVim's NodeJS/BunJS dependencies: $(stringify_array "${__npm_deps[@]}")?"; then
+      if confirm "Would you like to install SonarVim's NodeJS/BunJS dependencies: $(stringify_array "${__npm_deps[@]}")?"; then
         install_nodejs_deps
       fi
-      if confirm "Would you like to install LunarVim's Rust dependencies: $(stringify_array "${__rust_deps[@]}")?"; then
+      if confirm "Would you like to install SonarVim's Rust dependencies: $(stringify_array "${__rust_deps[@]}")?"; then
         install_rust_deps
       fi
     else
@@ -156,7 +155,7 @@ function main() {
   setup_lvim
 
   msg "$ADDITIONAL_WARNINGS"
-  msg "Thank you for installing LunarVim!!"
+  msg "Thank you for installing SonarVim!"
   echo "You can start it by running: $INSTALL_PREFIX/bin/$NVIM_APPNAME"
   echo "Do not forget to use a font with glyphs (icons) support [https://github.com/ryanoasis/nerd-fonts]"
 }
@@ -186,6 +185,12 @@ function detect_platform() {
     Darwin)
       RECOMMEND_INSTALL="brew install"
       ;;
+    MINGW* | MSYS* | CYGWIN*)
+      echo "Windows is not supported by this Bash installer."
+      echo "Open PowerShell 7.1+ and run:"
+      echo "  irm https://raw.githubusercontent.com/pawelborkar/sonarvim/main/utils/installer/install.ps1 | iex"
+      exit 1
+      ;;
     *)
       echo "OS $OS is not currently supported."
       exit 1
@@ -210,7 +215,7 @@ function check_neovim_min_version() {
 
   # exit with an error if min_version not found
   if ! nvim --headless -u NONE -c "$verify_version_cmd"; then
-    echo "[ERROR]: LunarVim requires at least Neovim v0.11.0"
+    echo "[ERROR]: SonarVim requires at least Neovim v0.11.0"
     exit 1
   fi
 }
@@ -376,16 +381,16 @@ function verify_lvim_dirs() {
 }
 
 function clone_lvim() {
-  msg "Cloning LunarVim configuration"
+  msg "Cloning SonarVim configuration"
   if ! git clone --progress --depth 1 --branch "$LV_BRANCH" \
-    "https://github.com/${LV_REMOTE}" "$LUNARVIM_BASE_DIR"; then
+    "https://github.com/pawelborkar/sonarvim.git" "$LUNARVIM_BASE_DIR"; then
     echo "Failed to clone repository. Installation failed."
     exit 1
   fi
 }
 
 function link_local_lvim() {
-  echo "Linking local LunarVim repo"
+  echo "Linking local SonarVim repo"
 
   # Detect whether it's a symlink or a folder
   if [ -d "$LUNARVIM_BASE_DIR" ]; then
@@ -411,7 +416,7 @@ function remove_old_cache_files() {
 
 function setup_lvim() {
 
-  msg "Installing LunarVim shim"
+  msg "Installing SonarVim launcher"
 
   setup_shim
 

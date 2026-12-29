@@ -48,7 +48,7 @@ function setup_shim() {
 
 setup_shim "$@"
 
-echo "You can start LunarVim by running: $INSTALL_PREFIX/bin/$NVIM_APPNAME"
+echo "You can start SonarVim by running: $INSTALL_PREFIX/bin/$NVIM_APPNAME"
 if [ "$NVIM_APPNAME" != "svim" ] && [ -L "$INSTALL_PREFIX/bin/svim" ]; then
   echo "You can also use the backwards-compatible alias: $INSTALL_PREFIX/bin/svim"
 fi

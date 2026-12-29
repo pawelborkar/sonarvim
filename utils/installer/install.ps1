@@ -5,8 +5,7 @@ if ($PSVersionTable.PSVersion -lt 7.1) {
 }
 
 # set script variables
-$LV_BRANCH = $LV_BRANCH ?? "master"
-$LV_REMOTE = $LV_REMOTE ??  "lunarvim/lunarvim.git"
+$LV_BRANCH = $LV_BRANCH ?? "main"
 $INSTALL_PREFIX = $INSTALL_PREFIX ?? "$HOME\.local"
 
 $env:XDG_DATA_HOME = $env:XDG_DATA_HOME ?? $env:APPDATA
@@ -50,7 +49,7 @@ function main($cliargs) {
         uninstall_lvim
     }
     if ($cliargs.Contains("--local") -or $cliargs.Contains("--testing")) {
-        msg "Using local LunarVim installation"
+        msg "Using local SonarVim installation"
         local_install
         exit
     }
@@ -70,7 +69,7 @@ function main($cliargs) {
 
 
     if (Test-Path "$env:LUNARVIM_BASE_DIR\init.lua" ) {
-        msg "Updating LunarVim"
+        msg "Updating SonarVim"
         validate_lunarvim_files
     }
     else {
@@ -177,7 +176,7 @@ function local_install() {
 function clone_lvim() {
     try {
         $gitCloneCmd = git clone --progress --depth 1 --branch "$LV_BRANCH" `
-                "https://github.com/$LV_REMOTE" `
+                "https://github.com/pawelborkar/sonarvim.git" `
                 "$env:LUNARVIM_BASE_DIR"
         Invoke-Command -ErrorAction Stop -ScriptBlock { $gitCloneCmd }
     }
@@ -214,7 +213,7 @@ function verify_lvim_dirs() {
 
 
 function setup_lvim() {
-    msg "Installing LunarVim shim"
+    msg "Installing SonarVim launcher"
     setup_shim
 
     msg "Installing sample configuration"
@@ -232,7 +231,7 @@ function setup_lvim() {
 
     create_alias
 
-    msg "Thank you for installing LunarVim!!"
+    msg "Thank you for installing SonarVim!"
 
     Write-Output "You can start it by running: $INSTALL_PREFIX\bin\lvim.ps1"
     Write-Output "Do not forget to use a font with glyphs (icons) support [https://github.com/ryanoasis/nerd-fonts]"
@@ -249,7 +248,7 @@ function validate_lunarvim_files() {
         Write-Output "Unable to guarantee data integrity while updating. Please run `:LvimUpdate` manually instead."
         exit 1
     }
-    Write-Output "Your LunarVim installation is now up to date!"
+    Write-Output "Your SonarVim installation is now up to date!"
 }
 
 function create_alias {

@@ -1,11 +1,11 @@
 SHELL := /usr/bin/env bash
 
 install:
-	@echo starting LunarVim installer
+	@echo starting SonarVim installer
 	bash ./utils/installer/install.sh
 
 install-bin:
-	@echo starting LunarVim bin-installer
+	@echo starting SonarVim launcher installer
 	bash ./utils/installer/install_bin.sh
 
 install-neovim-binary:
@@ -13,7 +13,7 @@ install-neovim-binary:
 	bash ./utils/installer/install-neovim-from-release
 
 uninstall:
-	@echo starting LunarVim uninstaller
+	@echo starting SonarVim uninstaller
 	bash ./utils/installer/uninstall.sh
 
 generate_new_lockfile:
