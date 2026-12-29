@@ -21,15 +21,15 @@ jobs:
         include:
           - runner: ubuntu-latest
             os: linux
-            neovim: v0.10.0
+            neovim: v0.11.0
+          - runner: ubuntu-latest
+            os: linux
+            neovim: stable
           - runner: macos-latest
             os: osx
-            neovim: v0.10.0
+            neovim: stable
           - runner: ubuntu-22.04
             os: linux
-            neovim: nightly
-          - runner: macos-12
-            os: osx
             neovim: nightly
     runs-on: ${{ matrix.runner }}
     steps:
@@ -77,7 +77,7 @@ jobs:
         uses: rhysd/action-setup-vim@v1
         with:
           neovim: true
-          version: v0.10.0
+          version: v0.11.0
 
       - name: Install LunarVim
         timeout-minutes: 4

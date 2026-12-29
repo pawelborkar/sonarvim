@@ -44,11 +44,21 @@ end
 ---@return string[] supported filestypes as a list of strings
 function M.get_supported_filetypes(server_name)
   local status_ok, config = pcall(require, ("lspconfig.server_configurations.%s"):format(server_name))
-  if not status_ok then
-    return {}
+  if status_ok then
+    return config.default_config.filetypes or {}
   end
 
-  return config.default_config.filetypes or {}
+  local nvim_config = vim.lsp.config and vim.lsp.config[server_name]
+  if nvim_config then
+    return nvim_config.filetypes or {}
+  end
+
+  status_ok, config = pcall(require, ("lspconfig.configs.%s"):format(server_name))
+  if status_ok then
+    return config.default_config.filetypes or {}
+  end
+
+  return {}
 end
 
 ---Get supported servers per filetype

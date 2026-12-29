@@ -37,6 +37,7 @@ function M.generate_ftplugin(server_name, dir)
   local filetypes = vim.tbl_filter(function(ft)
     return not vim.tbl_contains(skipped_filetypes, ft)
   end, lvim_lsp_utils.get_supported_filetypes(server_name) or {})
+  local seen_filetypes = {}
 
   if not filetypes then
     return
@@ -44,11 +45,15 @@ function M.generate_ftplugin(server_name, dir)
 
   for _, filetype in ipairs(filetypes) do
     filetype = filetype:match "%.([^.]*)$" or filetype
-    local filename = join_paths(dir, filetype .. ".lua")
-    local setup_cmd = string.format([[require("lvim.lsp.manager").setup(%q)]], server_name)
-    -- print("using setup_cmd: " .. setup_cmd)
-    -- overwrite the file completely
-    utils.write_file(filename, setup_cmd .. "\n", "a")
+    if not seen_filetypes[filetype] then
+      seen_filetypes[filetype] = true
+
+      local filename = join_paths(dir, filetype .. ".lua")
+      local setup_cmd = string.format([[require("lvim.lsp.manager").setup(%q)]], server_name)
+      -- print("using setup_cmd: " .. setup_cmd)
+      -- overwrite the file completely
+      utils.write_file(filename, setup_cmd .. "\n", "a")
+    end
   end
 end
 

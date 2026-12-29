@@ -14,9 +14,12 @@ local alternative_methods = {
 
 function M.list_registered(filetype)
   local registered_providers = services.list_registered_providers_names(filetype)
-  local providers_for_methods = vim.tbl_flatten(vim.tbl_map(function(m)
-    return registered_providers[m] or {}
-  end, alternative_methods))
+  local providers_for_methods = {}
+  for _, method_name in ipairs(alternative_methods) do
+    for _, provider in ipairs(registered_providers[method_name] or {}) do
+      providers_for_methods[#providers_for_methods + 1] = provider
+    end
+  end
 
   return providers_for_methods
 end

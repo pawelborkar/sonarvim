@@ -32,6 +32,12 @@
 
 An IDE layer for Neovim with sane defaults. Completely free and community driven.
 
+The SonarVim repository is a maintained LunarVim fork supporting Neovim 0.11 and newer, including
+the latest stable release. Its install workflow tests the minimum supported version, current stable,
+and nightly. To install this fork rather than upstream LunarVim, set
+`LV_REMOTE=pawelborkar/sonarvim.git` when running the installer. Run `make test` from a checkout to
+execute the test suite.
+
 ---
 
 **[<kbd> <br> Install <br> </kbd>][Install]** 

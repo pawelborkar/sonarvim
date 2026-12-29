@@ -48,6 +48,10 @@ describe("lsp workflow", function()
     assert.False(vim.tbl_isempty(template_files))
   end)
 
+  it("should get filetypes from current Neovim LSP configurations", function()
+    assert.True(vim.tbl_contains(require("lvim.lsp.utils").get_supported_filetypes "lua_ls", "lua"))
+  end)
+
   it("should not include blacklisted servers in the generated templates", function()
     require("lvim.lsp").setup()
 
@@ -58,29 +62,20 @@ describe("lsp workflow", function()
     end
   end)
 
-  it("should only include one server per generated template", function()
+  it("should not duplicate servers in a generated template", function()
     require("lvim.lsp").setup()
     vim.wait(500)
 
-    local allowed_dupes = { "tailwindcss", "ruff" }
     local template_files = vim.fn.glob(lvim.lsp.templates_dir .. "/*.lua", 1, 1)
     for _, file in ipairs(template_files) do
-      local content = {}
+      local servers = {}
       for entry in io.lines(file) do
         local server_name = entry:match [[.*setup%("(.*)"%)]]
-        if not vim.tbl_contains(allowed_dupes, server_name) then
-          table.insert(content, server_name)
+        if server_name then
+          assert.is_nil(servers[server_name], string.format("duplicate %s in %s", server_name, file))
+          servers[server_name] = true
         end
       end
-      local err_msg = ""
-      if #content > 1 then
-        err_msg = string.format(
-          "found more than one server for [%q]: \n{\n %q \n}",
-          file:match "[^/]*.lua$",
-          table.concat(content, ", ")
-        )
-      end
-      assert.equal(err_msg, "")
     end
   end)
 

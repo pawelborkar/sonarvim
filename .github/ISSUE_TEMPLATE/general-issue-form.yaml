@@ -34,10 +34,10 @@ body:
   - type: input
     id: nvim-version
     attributes:
-      label: Neovim version (>= 0.9.1)
+      label: Neovim version (>= 0.11.0)
       description: "Output of `nvim --version`"
       placeholder: |
-        NVIM v0.10.0-dev-670+g2ecba65b4
+        NVIM v0.13.0
     validations:
       required: true
   - type: input

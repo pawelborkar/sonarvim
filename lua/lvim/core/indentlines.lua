@@ -28,7 +28,35 @@ M.config = function()
 end
 
 M.setup = function()
-  local status_ok, indent_blankline = pcall(require, "indent_blankline")
+  local status_ok, indent_blankline = pcall(require, "ibl")
+  if status_ok then
+    local options = lvim.builtin.indentlines.options
+    indent_blankline.setup {
+      enabled = options.enabled,
+      exclude = {
+        buftypes = options.buftype_exclude,
+        filetypes = options.filetype_exclude,
+      },
+      indent = {
+        char = options.char,
+      },
+      scope = {
+        enabled = options.show_current_context,
+        char = options.context_char,
+        show_start = options.show_first_indent_level,
+      },
+      whitespace = {
+        remove_blankline_trail = not options.show_trailing_blankline_indent,
+      },
+    }
+
+    if lvim.builtin.indentlines.on_config_done then
+      lvim.builtin.indentlines.on_config_done()
+    end
+    return
+  end
+
+  status_ok, indent_blankline = pcall(require, "indent_blankline")
   if not status_ok then
     return
   end
