@@ -7,6 +7,7 @@ ARGS_REMOVE_CONFIG=0
 declare -r XDG_DATA_HOME="${XDG_DATA_HOME:-"$HOME/.local/share"}"
 declare -r XDG_CACHE_HOME="${XDG_CACHE_HOME:-"$HOME/.cache"}"
 declare -r XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-"$HOME/.config"}"
+declare -r INSTALL_PREFIX="${INSTALL_PREFIX:-"$HOME/.local"}"
 
 declare -xr NVIM_APPNAME="${NVIM_APPNAME:-"lvim"}"
 
@@ -62,8 +63,13 @@ function remove_lvim_dirs() {
 }
 
 function remove_lvim_bin() {
-  lvim_bin="$(command -v "$NVIM_APPNAME" 2>/dev/null)"
+  local lvim_bin="$INSTALL_PREFIX/bin/$NVIM_APPNAME"
+  local svim_bin="$INSTALL_PREFIX/bin/svim"
+
   rm -f "$lvim_bin"
+  if [ -L "$svim_bin" ] && [ "$(readlink "$svim_bin")" = "$NVIM_APPNAME" ]; then
+    rm -f "$svim_bin"
+  fi
 }
 
 function remove_desktop_file() {

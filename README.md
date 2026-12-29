@@ -36,7 +36,9 @@ The SonarVim repository is a maintained LunarVim fork supporting Neovim 0.11 and
 the latest stable release. Its install workflow tests the minimum supported version, current stable,
 and nightly. To install this fork rather than upstream LunarVim, set
 `LV_REMOTE=pawelborkar/sonarvim.git` when running the installer. Run `make test` from a checkout to
-execute the test suite.
+execute the test suite. On Unix-like systems, the installer provides `svim` as an additional
+launcher; `lvim` remains available for existing configurations and scripts. On Windows, the
+installer can add both names as PowerShell aliases.
 
 ---
 

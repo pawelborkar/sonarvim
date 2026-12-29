@@ -255,36 +255,42 @@ function validate_lunarvim_files() {
 function create_alias {
     try {
         $answer = Read-Host $(`
-                "Would you like to create an alias inside your Powershell profile?`n" + `
-                "(This enables you to start lvim with the command 'lvim') [y]es or [n]o (default: no)" )
+                "Would you like to create lvim and svim aliases inside your Powershell profile?`n" + `
+                "[y]es or [n]o (default: no)" )
     }
     catch {
         msg "Non-interactive mode detected. Skipping alias creation"
         return
     }
 
-    if ("$answer" -ne "y" -or "$answer" -ne "Y") {
+    if ("$answer" -ne "y" -and "$answer" -ne "Y") {
         return
     }
 
     $lvim_bin="$INSTALL_PREFIX\bin\lvim.ps1"
-    $lvim_alias = Get-Alias lvim -ErrorAction SilentlyContinue
-
-    if ($lvim_alias.Definition -eq $lvim_bin) {
-        Write-Output "Alias is already set and will not be reset."
-        return
-    }
-
     try {
-        Get-Content $PROFILE -ErrorAction Stop
+        Get-Content $PROFILE -ErrorAction Stop | Out-Null
     }
     catch {
         New-Item -Path $PROFILE -ItemType "file" -Force
     }
 
-    Add-Content -Path $PROFILE -Value $("`r`nSet-Alias lvim '$lvim_bin'")
+    foreach ($name in @("lvim", "svim")) {
+        $existing_command = Get-Command $name -ErrorAction SilentlyContinue
+        if ($existing_command) {
+            if ($existing_command.CommandType -eq "Alias" -and $existing_command.Definition -eq $lvim_bin) {
+                Write-Output "Alias '$name' is already set."
+            }
+            else {
+                Write-Warning "Command '$name' already exists and will not be replaced."
+            }
+            continue
+        }
 
-    Write-Host 'To use the new alias in this window reload your profile with: `. $PROFILE`' -ForegroundColor Green
+        Add-Content -Path $PROFILE -Value $("`r`nSet-Alias $name '$lvim_bin'")
+    }
+
+    Write-Host 'To use the aliases in this window reload your profile with: `. $PROFILE`' -ForegroundColor Green
 }
 
 function print_logo(){

@@ -42,6 +42,9 @@ function remove_lvim_bin(){
     if (Test-Path alias:lvim) {
         Write-Warning "Please make sure to remove the 'lvim' alias from your `$PROFILE`: $PROFILE"
     }
+    if (Test-Path alias:svim) {
+        Write-Warning "Please make sure to remove the 'svim' alias from your `$PROFILE`: $PROFILE"
+    }
 }
 
 function remove_lvim_dirs($force) {

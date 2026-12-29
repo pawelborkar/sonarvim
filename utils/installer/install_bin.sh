@@ -17,6 +17,7 @@ LUNARVIM_BASE_DIR="${LUNARVIM_BASE_DIR:-"$LUNARVIM_RUNTIME_DIR/$NVIM_APPNAME"}"
 function setup_shim() {
   local src="$LUNARVIM_BASE_DIR/utils/bin/lvim.template"
   local dst="$INSTALL_PREFIX/bin/$NVIM_APPNAME"
+  local svim_dst="$INSTALL_PREFIX/bin/svim"
 
   [ ! -d "$INSTALL_PREFIX/bin" ] && mkdir -p "$INSTALL_PREFIX/bin"
 
@@ -33,8 +34,21 @@ function setup_shim() {
     | tee "$dst" >/dev/null
 
   chmod u+x "$dst"
+
+  if [ "$NVIM_APPNAME" != "svim" ]; then
+    if [ ! -e "$svim_dst" ] && [ ! -L "$svim_dst" ]; then
+      ln -s "$NVIM_APPNAME" "$svim_dst"
+    elif [ -L "$svim_dst" ] && [ "$(readlink "$svim_dst")" = "$NVIM_APPNAME" ]; then
+      :
+    else
+      echo "[WARN]: Not creating svim alias; $svim_dst already exists."
+    fi
+  fi
 }
 
 setup_shim "$@"
 
 echo "You can start LunarVim by running: $INSTALL_PREFIX/bin/$NVIM_APPNAME"
+if [ "$NVIM_APPNAME" != "svim" ] && [ -L "$INSTALL_PREFIX/bin/svim" ]; then
+  echo "You can also use the backwards-compatible alias: $INSTALL_PREFIX/bin/svim"
+fi
