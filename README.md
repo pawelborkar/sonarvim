@@ -38,7 +38,7 @@ and nightly. To install this fork rather than upstream LunarVim, set
 `LV_REMOTE=pawelborkar/sonarvim.git` when running the installer. Run `make test` from a checkout to
 execute the test suite. On Unix-like systems, the installer provides `svim` as an additional
 launcher; `lvim` remains available for existing configurations and scripts. On Windows, the
-installer can add both names as PowerShell aliases.
+installer can add both names as PowerShell aliases. An existing `svim` command or alias is preserved.
 
 ---
 
