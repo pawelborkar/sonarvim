@@ -12,11 +12,30 @@ Install Neovim 0.11+ and Git first.
 curl -fsSL https://raw.githubusercontent.com/pawelborkar/sonarvim/main/utils/installer/install.sh | bash
 ```
 
-**Windows** (PowerShell 7.1+)
+**Windows** (PowerShell 7.1+; run the command in `pwsh`)
 
 ```powershell
-irm https://raw.githubusercontent.com/pawelborkar/sonarvim/main/utils/installer/install.ps1 | iex
+pwsh -NoLogo -NoProfile -Command "irm https://raw.githubusercontent.com/pawelborkar/sonarvim/main/utils/installer/install.ps1 | iex"
 ```
+
+If `pwsh` is not installed, install PowerShell 7:
+
+```powershell
+winget install --id Microsoft.PowerShell --source winget
+```
+
+For a non-interactive install, download and run the installer with `--yes`:
+
+```powershell
+$installer = Join-Path $env:TEMP "sonarvim-install.ps1"
+irm https://raw.githubusercontent.com/pawelborkar/sonarvim/main/utils/installer/install.ps1 -OutFile $installer
+& $installer --yes
+Remove-Item $installer
+```
+
+`--yes` accepts installer prompts, including optional Node.js/Python dependencies and PowerShell
+profile aliases. Pair it with `--overwrite` only when you intend to remove the existing SonarVim
+directories.
 
 On Unix-like systems, start SonarVim with `~/.local/bin/lvim` (the installer also adds `svim` when
 available); its default configuration is in `~/.config/lvim`. On Windows, run

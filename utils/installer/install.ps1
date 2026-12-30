@@ -1,7 +1,6 @@
-#Requires -Version 7.1
 $ErrorActionPreference = "Stop" # exit when command fails
 if ($PSVersionTable.PSVersion -lt 7.1) {
-    Write-Error "PowerShell 7.1 or later is required."
+    Write-Error "PowerShell 7.1 or later is required. Install it with 'winget install --id Microsoft.PowerShell --source winget', then run this installer with pwsh."
 }
 
 # set script variables
@@ -53,6 +52,7 @@ function msg($text){
 }
 
 function main($cliargs) {
+    $assumeYes = $cliargs.Contains("--yes") -or $cliargs.Contains("-y")
 
     print_logo
 
@@ -60,29 +60,37 @@ function main($cliargs) {
 
     if ($cliargs.Contains("--overwrite")) {
         Write-Output "!!Warning!! -> Removing all lunarvim related config because of the --overwrite flag"
-        $answer = Read-Host "Would you like to continue? [y]es or [n]o "
-        if ("$answer" -ne "y" -and "$answer" -ne "Y") {
-            exit 1
+        if (-not $assumeYes) {
+            $answer = Read-Host "Would you like to continue? [y]es or [n]o "
+            if ("$answer" -ne "y" -and "$answer" -ne "Y") {
+                exit 1
+            }
         }
         uninstall_lvim
     }
     if ($cliargs.Contains("--local") -or $cliargs.Contains("--testing")) {
         msg "Using local SonarVim installation"
-        local_install
+        local_install $assumeYes
         exit
     }
 
     msg "Checking dependencies.."
-    check_system_deps
+    check_system_deps $assumeYes
 
-    $answer = Read-Host "Would you like to check lunarvim's NodeJS dependencies? [y]es or [n]o (default: no) "
-    if ("$answer" -eq "y" -or "$answer" -eq "Y") {
-        install_nodejs_deps
+    if ($assumeYes) {
+        install_nodejs_deps $assumeYes
+        install_python_deps $assumeYes
     }
+    else {
+        $answer = Read-Host "Would you like to check lunarvim's NodeJS dependencies? [y]es or [n]o (default: no) "
+        if ("$answer" -eq "y" -or "$answer" -eq "Y") {
+            install_nodejs_deps $assumeYes
+        }
 
-    $answer = Read-Host "Would you like to check lunarvim's Python dependencies? [y]es or [n]o (default: no) "
-    if ("$answer" -eq "y" -or "$answer" -eq "Y") {
-        install_python_deps
+        $answer = Read-Host "Would you like to check lunarvim's Python dependencies? [y]es or [n]o (default: no) "
+        if ("$answer" -eq "y" -or "$answer" -eq "Y") {
+            install_python_deps $assumeYes
+        }
     }
 
 
@@ -93,7 +101,7 @@ function main($cliargs) {
     else {
         msg "Cloning Lunarvim"
         clone_lvim
-        setup_lvim
+        setup_lvim $assumeYes
     }
 }
 
@@ -107,7 +115,7 @@ $winget_additional_arguments_matrix=@{"git" = "--source winget --interactive"; "
 
 $scoop_package_matrix=@{"git" = "git"; "nvim" = "neovim"; "make" = "make"; "node" = "nodejs"; "pip" = "python"}
 
-function install_system_package($dep) {
+function install_system_package($dep, $assumeYes = $false) {
     # Make installers sometimes have a problem when adding make to path
     Write-Output "WARNING: Preparing 'make' installation. The make directory ('C:\Program Files (x86)\GnuWin32\bin') might not be added to the PATH by the installer, and you might have to manually to the PATH!"
     if (Get-Command -Name "winget" -ErrorAction SilentlyContinue) {
@@ -115,6 +123,10 @@ function install_system_package($dep) {
 
         $command="winget"
         $command_arguments = "-e --id $($winget_package_matrix[$dep]) $($winget_additional_arguments_matrix[$dep])".Trim() -split ' '
+        if ($assumeYes) {
+            $command_arguments = @($command_arguments | Where-Object { $_ -ne "--interactive" })
+            $command_arguments += @("--silent", "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity")
+        }
     }
     elseif (Get-Command -Name "scoop" -ErrorAction SilentlyContinue) {
         Write-Output "Attempting to install dependency [$dep] with scoop"
@@ -137,25 +149,25 @@ function install_system_package($dep) {
     }
 }
 
-function check_system_dep($dep) {
+function check_system_dep($dep, $assumeYes = $false) {
     try {
         Get-Command -Name $dep -ErrorAction Stop | Out-Null
     }
     catch {
-        install_system_package "$dep"
+        install_system_package "$dep" $assumeYes
     }
 }
 
-function check_system_deps() {
-    check_system_dep "git"
-    check_system_dep "nvim"
-    check_system_dep "make"
+function check_system_deps($assumeYes = $false) {
+    check_system_dep "git" $assumeYes
+    check_system_dep "nvim" $assumeYes
+    check_system_dep "make" $assumeYes
 }
 
-function install_nodejs_deps() {
+function install_nodejs_deps($assumeYes = $false) {
     $dep = "node"
     try {
-        check_system_dep "$dep"
+        check_system_dep "$dep" $assumeYes
         Invoke-Command -ScriptBlock { npm install --global neovim tree-sitter-cli } -ErrorAction Break
     }
     catch {
@@ -163,10 +175,10 @@ function install_nodejs_deps() {
     }
 }
 
-function install_python_deps() {
+function install_python_deps($assumeYes = $false) {
     $dep = "pip"
     try {
-        check_system_dep "$dep"
+        check_system_dep "$dep" $assumeYes
         Invoke-Command -ScriptBlock { python -m pip install --user pynvim } -ErrorAction Break
     }
     catch {
@@ -184,11 +196,11 @@ function backup_old_config() {
 }
 
 
-function local_install() {
+function local_install($assumeYes = $false) {
     verify_lvim_dirs
     $repoDir = git rev-parse --show-toplevel
     $gitLocalCloneCmd = git clone --progress "$repoDir" "$env:LUNARVIM_BASE_DIR"
-    Invoke-Command -ErrorAction Stop -ScriptBlock { $gitLocalCloneCmd; setup_lvim }
+    Invoke-Command -ErrorAction Stop -ScriptBlock { $gitLocalCloneCmd; setup_lvim $assumeYes }
 }
 
 function clone_lvim() {
@@ -230,7 +242,7 @@ function verify_lvim_dirs() {
 }
 
 
-function setup_lvim() {
+function setup_lvim($assumeYes = $false) {
     msg "Installing SonarVim launcher"
     setup_shim
 
@@ -247,7 +259,7 @@ function setup_lvim() {
 
     Write-Host "Make sure to run `:Lazy sync` at first launch" -ForegroundColor Green
 
-    create_alias
+    create_alias $assumeYes
 
     msg "Thank you for installing SonarVim!"
 
@@ -269,19 +281,21 @@ function validate_lunarvim_files() {
     Write-Output "Your SonarVim installation is now up to date!"
 }
 
-function create_alias {
-    try {
-        $answer = Read-Host $(`
-                "Would you like to create lvim and svim aliases inside your Powershell profile?`n" + `
-                "[y]es or [n]o (default: no)" )
-    }
-    catch {
-        msg "Non-interactive mode detected. Skipping alias creation"
-        return
-    }
+function create_alias($assumeYes) {
+    if (-not $assumeYes) {
+        try {
+            $answer = Read-Host $(`
+                    "Would you like to create lvim and svim aliases inside your Powershell profile?`n" + `
+                    "[y]es or [n]o (default: no)" )
+        }
+        catch {
+            msg "Non-interactive mode detected. Skipping alias creation"
+            return
+        }
 
-    if ("$answer" -ne "y" -and "$answer" -ne "Y") {
-        return
+        if ("$answer" -ne "y" -and "$answer" -ne "Y") {
+            return
+        }
     }
 
     $lvim_bin="$INSTALL_PREFIX\bin\lvim.ps1"
