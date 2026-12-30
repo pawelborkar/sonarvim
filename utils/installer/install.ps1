@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop" # exit when command fails
-if ($PSVersionTable.PSVersion -lt 7.1) {
+if ($PSVersionTable.PSVersion -lt [version]'7.1') {
     Write-Error "PowerShell 7.1 or later is required. Install it with 'winget install --id Microsoft.PowerShell --source winget', then run this installer with pwsh."
 }
 
