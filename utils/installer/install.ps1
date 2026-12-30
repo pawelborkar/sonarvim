@@ -1,21 +1,39 @@
 #Requires -Version 7.1
 $ErrorActionPreference = "Stop" # exit when command fails
 if ($PSVersionTable.PSVersion -lt 7.1) {
-    Write-Error "Powershell version needs to be greater than 7.1!"
+    Write-Error "PowerShell 7.1 or later is required."
 }
 
 # set script variables
-$LV_BRANCH = $LV_BRANCH ?? "main"
-$INSTALL_PREFIX = $INSTALL_PREFIX ?? "$HOME\.local"
+if ($null -eq $LV_BRANCH) {
+    $LV_BRANCH = "main"
+}
+if ($null -eq $INSTALL_PREFIX) {
+    $INSTALL_PREFIX = "$HOME\.local"
+}
 
-$env:XDG_DATA_HOME = $env:XDG_DATA_HOME ?? $env:APPDATA
-$env:XDG_CONFIG_HOME = $env:XDG_CONFIG_HOME ?? $env:LOCALAPPDATA
-$env:XDG_CACHE_HOME = $env:XDG_CACHE_HOME ?? $env:TEMP
+if ($null -eq $env:XDG_DATA_HOME) {
+    $env:XDG_DATA_HOME = $env:APPDATA
+}
+if ($null -eq $env:XDG_CONFIG_HOME) {
+    $env:XDG_CONFIG_HOME = $env:LOCALAPPDATA
+}
+if ($null -eq $env:XDG_CACHE_HOME) {
+    $env:XDG_CACHE_HOME = $env:TEMP
+}
 
-$env:LUNARVIM_RUNTIME_DIR = $env:LUNARVIM_RUNTIME_DIR ?? "$env:XDG_DATA_HOME\lunarvim"
-$env:LUNARVIM_CONFIG_DIR = $env:LUNARVIM_CONFIG_DIR ?? "$env:XDG_CONFIG_HOME\lvim"
-$env:LUNARVIM_CACHE_DIR = $env:LUNARVIM_CACHE_DIR ?? "$env:XDG_CACHE_HOME\lvim"
-$env:LUNARVIM_BASE_DIR = $env:LUNARVIM_BASE_DIR ?? "$env:LUNARVIM_RUNTIME_DIR\lvim"
+if ($null -eq $env:LUNARVIM_RUNTIME_DIR) {
+    $env:LUNARVIM_RUNTIME_DIR = "$env:XDG_DATA_HOME\lunarvim"
+}
+if ($null -eq $env:LUNARVIM_CONFIG_DIR) {
+    $env:LUNARVIM_CONFIG_DIR = "$env:XDG_CONFIG_HOME\lvim"
+}
+if ($null -eq $env:LUNARVIM_CACHE_DIR) {
+    $env:LUNARVIM_CACHE_DIR = "$env:XDG_CACHE_HOME\lvim"
+}
+if ($null -eq $env:LUNARVIM_BASE_DIR) {
+    $env:LUNARVIM_BASE_DIR = "$env:LUNARVIM_RUNTIME_DIR\lvim"
+}
 
 $__lvim_dirs = (
     $env:LUNARVIM_BASE_DIR,
